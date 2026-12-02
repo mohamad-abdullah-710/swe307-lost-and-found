@@ -37,7 +37,7 @@ Match: `suggested` → `claimed` → `approved` → `completed`, or `rejected`.
 
 ## Tech stack
 
-Python 3.12 · Flask 3 · SQLite · Jinja templates · plain CSS · pytest
+Python 3.12 · Flask 3 · SQLite · Jinja templates · CSS · JavaScript · Three.js (3D home page) · pytest
 
 Design patterns: **Application Factory** (`app/__init__.py`), **Repository** (`app/repository.py`),
 **Strategy** (matching rules in `app/matching.py`), and **MVC**-style separation (blueprints / templates / repository).
@@ -82,7 +82,7 @@ app/
   items.py         student pages
   staff.py         security desk pages
   templates/       HTML pages
-  static/style.css design
+  static/          design (style.css), animations (app.js), 3D home page (hero3d.js), ISU logo
 tests/             automated tests (pytest)
 ```
 

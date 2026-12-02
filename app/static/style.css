@@ -913,6 +913,8 @@ main { padding-top: 7.5rem; }
   color: var(--ink-soft); font-weight: 700; font-size: .95rem; text-decoration: none;
   transition: color .2s, background-color .2s;
 }
+.nav2-links a.nav2-admin { display: inline-flex; align-items: center; gap: .4rem; }
+.nav2-admin svg { width: 16px; height: 16px; color: #2C8C7C; }
 .nav2-links a:hover { color: var(--ink); background: rgba(22, 35, 58, .06); }
 .nav2-links a.is-active { color: var(--ink); background: rgba(44, 140, 124, .12); }
 .nav2-links a.is-active::after {
