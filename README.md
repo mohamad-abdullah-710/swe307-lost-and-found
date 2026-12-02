@@ -97,6 +97,6 @@ tests/             automated tests (pytest)
 | Farah Natsheh | System Architect |
 | Izzettin Aslan | Backend Developer |
 | Zouhir Elshakrah | Frontend / Mobile Developer |
-| Reduan Dahche | QA / Test Engineer |
+| Reduan Dahche | QA / Test Engineerr |
 
 AI tools (Claude) were used to help write this code; see the AI Usage Statement in the report.
