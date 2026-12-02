@@ -49,16 +49,16 @@ Run each line one by one from the project folder:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\flask.exe --app app seed-demo
-.\.venv\Scripts\flask.exe --app app run
+.\.venv\Scripts\python.exe -m flask --app app seed-demo
+.\.venv\Scripts\python.exe -m flask --app app run
 ```
 
 `seed-demo` asks you to type a password; it is used for the three demo accounts:
 `security@istinye.edu.tr` (staff), `student1@stu.istinye.edu.tr`, `student2@stu.istinye.edu.tr`.
 Then open http://localhost:5000.
 
-To start with an empty database instead: `.\.venv\Scripts\flask.exe --app app init-db`, then create a
-staff account with `.\.venv\Scripts\flask.exe --app app create-staff`.
+To start with an empty database instead: `.\.venv\Scripts\python.exe -m flask --app app init-db`, then create a
+staff account with `.\.venv\Scripts\python.exe -m flask --app app create-staff`.
 
 Optional: set a fixed secret key so logins survive a restart:
 `setx LOSTFOUND_SECRET_KEY "<any long random text>"` (then open a new terminal).
