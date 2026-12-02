@@ -1,0 +1,16 @@
+{# A claim tag: the visual signature of the app. Lost = hi-vis yellow, found = teal. #}
+{% macro tag(item, link=true, big=false) -%}
+{% set status_text = {'open': 'Waiting', 'matched': 'Owner confirmed', 'returned': 'Returned', 'closed': 'Closed'} %}
+<{{ 'a' if link else 'div' }} class="tag tag-{{ item.kind }}{{ ' tag-big' if big else '' }}"
+  {% if link %}href="{{ url_for('items.detail', item_id=item.id) }}"{% endif %}>
+  <span class="tag-hole" aria-hidden="true"></span>
+  <span class="tag-kind">{{ 'Lost' if item.kind == 'lost' else 'Found' }} item no. {{ '%04d' % item.id }}</span>
+  <span class="tag-title">{{ item.title }}</span>
+  <dl class="tag-meta">
+    <div><dt>What</dt><dd>{{ item.color }} {{ item.category|lower }}</dd></div>
+    <div><dt>Where</dt><dd>{{ item.location }}</dd></div>
+    <div><dt>When</dt><dd>{{ item.event_date }}</dd></div>
+  </dl>
+  <span class="tag-status status-{{ item.status }}">{{ status_text[item.status] }}</span>
+</{{ 'a' if link else 'div' }}>
+{%- endmacro %}

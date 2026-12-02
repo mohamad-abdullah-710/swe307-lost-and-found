@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_tag.html" import tag %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="detail">
+  <div class="detail-tag">
+    {{ tag(item, link=false, big=true) }}
+    {% if item.description %}<p class="detail-desc">{{ item.description }}</p>{% endif %}
+    {% set busy = matches|selectattr('status', 'in', ['claimed', 'approved'])|list %}
+    {% if is_owner and item.status == 'open' and not busy %}
+      <form method="post" action="{{ url_for('items.close', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-quiet" type="submit">{{ 'I found it myself, close this report' if item.kind == 'lost' else 'Close this report' }}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="detail-side">
+  {% if item.kind == 'found' %}
+    <h2>Is this yours?</h2>
+    <p>Report what you lost with the same details. If it matches, you can claim it and prove it is yours.</p>
+    <a class="btn btn-lost" href="{{ url_for('items.report', kind='lost') }}">Report a lost item</a>
+  {% elif is_owner %}
+    <h2>Possible matches</h2>
+    {% if not matches %}
+      <p class="empty">No found item matches yet. We check again every time someone hands something in, so come back later.</p>
+    {% endif %}
+    {% for m in matches %}
+      <article class="match match-{{ m.status }}">
+        <header>
+          <h3>{{ m.found_title }}</h3>
+          <span class="score" title="Match score out of 100">{{ m.score }}% match</span>
+        </header>
+        <p class="match-meta">{{ m.color }} {{ m.category|lower }}, found at {{ m.location }} on {{ m.event_date }}</p>
+
+        {% if m.status == 'suggested' %}
+          <form method="post" action="{{ url_for('items.claim', match_id=m.id) }}" class="form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="proof-{{ m.id }}">Prove it is yours: describe something only the owner would know</label>
+            <textarea id="proof-{{ m.id }}" name="proof" rows="2" required minlength="10" placeholder="My student card and a red metro card are inside."></textarea>
+            <div class="btn-row">
+              <button class="btn" type="submit">Claim this item</button>
+            </div>
+          </form>
+          <form method="post" action="{{ url_for('items.not_mine', match_id=m.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="linklike" type="submit">This is not mine</button>
+          </form>
+        {% elif m.status == 'claimed' %}
+          <p class="state">Claim sent. The security office is checking your proof.</p>
+        {% elif m.status == 'approved' %}
+          <div class="stub" role="group" aria-label="Handover code">
+            <span class="stub-label">Your handover code</span>
+            <span class="stub-code">{{ m.handover_code[:3] }} {{ m.handover_code[3:] }}</span>
+            <span class="stub-note">Show this at the security office, main gate. Do not share it with anyone else.</span>
+          </div>
+        {% elif m.status == 'completed' %}
+          <p class="state">Collected. This item is back with you.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  {% else %}
+    <h2>Staff view</h2>
+    <p>Matches and claims for this report are on the <a href="{{ url_for('staff.dashboard') }}">security desk</a>.</p>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

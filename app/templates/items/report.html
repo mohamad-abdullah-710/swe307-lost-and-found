@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Report a {{ kind }} item{% endblock %}
+{% block content %}
+<section class="narrow">
+  {% if kind == 'lost' %}
+    <h1>Report something you lost</h1>
+    <p class="lede">The more exact you are, the better the matches. Leave out private details like card numbers: you will use them later to prove the item is yours.</p>
+  {% else %}
+    <h1>Report something you found</h1>
+    <p class="lede">Describe what you see, then bring the item to the security office at the main gate. Do not write what is inside bags or wallets: the owner proves ownership with that.</p>
+  {% endif %}
+  <form method="post" class="form form-{{ kind }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="title">Short name</label>
+    <input id="title" name="title" value="{{ form.title }}" maxlength="80" placeholder="Black leather wallet" required>
+
+    <div class="row">
+      <div>
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="">Choose</option>
+          {% for c in categories %}<option {{ 'selected' if form.category == c }}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="color">Main color</label>
+        <select id="color" name="color" required>
+          <option value="">Choose</option>
+          {% for c in colors %}<option {{ 'selected' if form.color == c }}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="location">{{ 'Where you lost it' if kind == 'lost' else 'Where you found it' }}</label>
+        <select id="location" name="location" required>
+          <option value="">Choose</option>
+          {% for c in locations %}<option {{ 'selected' if form.location == c }}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="event_date">{{ 'Date lost' if kind == 'lost' else 'Date found' }}</label>
+        <input id="event_date" name="event_date" type="date" value="{{ form.event_date }}" max="{{ today }}" required>
+      </div>
+    </div>
+
+    <label for="description">Other details <span class="optional">(optional)</span></label>
+    <textarea id="description" name="description" rows="3" maxlength="500" placeholder="Brand, stickers, scratches…">{{ form.description }}</textarea>
+
+    <button class="btn btn-{{ kind }}" type="submit">{{ 'Report lost item' if kind == 'lost' else 'Report found item' }}</button>
+  </form>
+</section>
+{% endblock %}

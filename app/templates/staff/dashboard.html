@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Security desk{% endblock %}
+{% block content %}
+<h1>Security desk</h1>
+
+<dl class="stats">
+  <div><dt>Lost reports</dt><dd>{{ stats.lost_total }}</dd></div>
+  <div><dt>Found items</dt><dd>{{ stats.found_total }}</dd></div>
+  <div><dt>Waiting for owner</dt><dd>{{ stats.found_waiting }}</dd></div>
+  <div><dt>Returned</dt><dd>{{ stats.returned_total }} <small>({{ stats.return_rate }}% of lost)</small></dd></div>
+</dl>
+
+<h2>Claims to check</h2>
+{% if claims %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Owner</th><th>Lost report</th><th>Found item</th><th>Score</th><th>Ownership proof</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for c in claims %}
+      <tr>
+        <td>{{ c.owner_name }}</td>
+        <td><a href="{{ url_for('items.detail', item_id=c.lost_id) }}">{{ c.lost_title }}</a></td>
+        <td><a href="{{ url_for('items.detail', item_id=c.found_id) }}">{{ c.found_title }}</a></td>
+        <td>{{ c.score }}%</td>
+        <td class="proof">{{ c.proof }}</td>
+        <td>
+          {% if c.status == 'claimed' %}
+            <form method="post" action="{{ url_for('staff.approve', match_id=c.id) }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-small" type="submit">Approve</button>
+            </form>
+            <form method="post" action="{{ url_for('staff.reject', match_id=c.id) }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-small btn-quiet" type="submit">Reject</button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('staff.handover', match_id=c.id) }}" class="handover">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label for="code-{{ c.id }}">Owner's code</label>
+              <input id="code-{{ c.id }}" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+              <button class="btn btn-small" type="submit">Hand over</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% else %}
+  <p class="empty">No claims are waiting. New claims appear here when an owner says a found item is theirs.</p>
+{% endif %}
+
+<h2>All reports</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>No.</th><th>Type</th><th>Item</th><th>Where</th><th>When</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for i in items %}
+    <tr>
+      <td>{{ '%04d' % i.id }}</td>
+      <td><span class="pill pill-{{ i.kind }}">{{ i.kind|capitalize }}</span></td>
+      <td><a href="{{ url_for('items.detail', item_id=i.id) }}">{{ i.title }}</a></td>
+      <td>{{ i.location }}</td>
+      <td>{{ i.event_date }}</td>
+      <td>{{ i.status|capitalize }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No reports yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Create account</h1>
+  <p class="lede">Only Istinye e-mail addresses can register, so every report comes from a real member of the campus.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="full_name">Full name</label>
+    <input id="full_name" name="full_name" value="{{ form.full_name }}" autocomplete="name" required>
+    <label for="email">University e-mail</label>
+    <input id="email" name="email" type="email" value="{{ form.email }}" placeholder="studentno@stu.istinye.edu.tr" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required aria-describedby="pw-hint">
+    <p class="hint" id="pw-hint">At least 8 characters.</p>
+    <p class="hint">We only use your name and e-mail to manage your reports (KVKK). Finders never see your contact details.</p>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+</section>
+{% endblock %}

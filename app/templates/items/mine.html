@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_tag.html" import tag %}
+{% block title %}My reports{% endblock %}
+{% block content %}
+<h1>My reports</h1>
+{% if items %}
+  <div class="tag-grid">
+    {% for item in items %}{{ tag(item) }}{% endfor %}
+  </div>
+{% else %}
+  <p class="empty">You have not reported anything yet.
+    <a href="{{ url_for('items.report', kind='lost') }}">Report a lost item</a> or
+    <a href="{{ url_for('items.report', kind='found') }}">report a found item</a>.</p>
+{% endif %}
+{% endblock %}
