@@ -92,7 +92,7 @@ tests/             automated tests (pytest)
 |---|---|
 | Yousef Albayedoğlu | Project Manager (group leader) |
 | Mohamad Abdullah | Business Analyst |
-| Naif Abusvaireh | UX/UI Designer |
+| Naif Abusvaıreh | UX/UI Designer |
 | Retal Hakeem | Value / Finance Analyst |
 | Farah Natsheh | System Architect |
 | Izzettin Aslan | Backend Developer |
