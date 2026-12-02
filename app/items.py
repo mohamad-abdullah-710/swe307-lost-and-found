@@ -9,9 +9,12 @@ from .auth import login_required
 bp = Blueprint("items", __name__, url_prefix="/items")
 
 
+QUICK_CATEGORIES = ["Phone", "Wallet", "Keys", "ID card", "Headphones", "Bag"]
+
+
 def home():
     recent = repo.search_found()[:6]
-    return render_template("index.html", recent=recent)
+    return render_template("index.html", recent=recent, stats=repo.stats(), quick=QUICK_CATEGORIES)
 
 
 @bp.route("/report/<kind>", methods=("GET", "POST"))
@@ -19,7 +22,9 @@ def home():
 def report(kind):
     if kind not in ("lost", "found"):
         abort(404)
-    form = {"title": "", "category": "", "color": "", "location": "",
+    # A quick button on the home page can pre-select the category (?category=Phone).
+    preset = request.args.get("category", "")
+    form = {"title": "", "category": preset if preset in repo.CATEGORIES else "", "color": "", "location": "",
             "event_date": date.today().isoformat(), "description": ""}
     if request.method == "POST":
         form = request.form

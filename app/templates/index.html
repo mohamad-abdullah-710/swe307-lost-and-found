@@ -1,26 +1,64 @@
 {% extends "base.html" %}
 {% from "_tag.html" import tag %}
 {% block title %}Home{% endblock %}
+{% block head %}
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="{{ url_for('static', filename='hero3d.js') }}"></script>
+{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1>Lost something on campus? Found something?</h1>
-  <p class="lede">Report it here. We compare every lost report with every found item and tell the owner when there is a match. The security office checks ownership before anything is handed back.</p>
-  <div class="hero-actions">
-    <a class="big-action action-lost" href="{{ url_for('items.report', kind='lost') }}">
-      <strong>I lost something</strong>
-      <span>Describe it and get matches</span>
-    </a>
-    <a class="big-action action-found" href="{{ url_for('items.report', kind='found') }}">
-      <strong>I found something</strong>
-      <span>Report it, then bring it to the main gate</span>
-    </a>
+<section class="x-hero">
+  <div class="x-copy">
+    <h1><span class="line"><span>Lost it</span></span> <span class="line"><span>on campus?</span></span> <span class="line"><span class="x-grad">We’ll match it.</span></span></h1>
+    <p class="lede">Report what you lost or found. We match it, and you collect it with a one-time code.</p>
+
+    <div class="x-cta">
+      <a class="btn-big" href="{{ url_for('items.report', kind='lost') }}">I lost something <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn-ghost" href="{{ url_for('items.report', kind='found') }}">I found something</a>
+    </div>
+
+    <form class="x-search" method="get" action="{{ url_for('items.search') }}" role="search">
+      <label for="hero-q" class="sr-only">Search found items</label>
+      <input id="hero-q" name="q" placeholder="Search found items: wallet, keys, library…">
+      <button type="submit" aria-label="Search">Search</button>
+    </form>
+
+    <div class="x-chips" aria-label="Quick report">
+      <span>Lost your…</span>
+      {% for c in quick %}
+        <a class="chip" href="{{ url_for('items.report', kind='lost', category=c) }}">{{ c }}</a>
+      {% endfor %}
+    </div>
   </div>
+
+  <div class="x-scene" data-hero3d aria-hidden="true"></div>
+</section>
+
+<section class="x-stats" aria-label="Lost and found right now">
+  <div class="x-stat"><b data-count>{{ stats.found_waiting }}</b><span>found items waiting for their owner</span></div>
+  <div class="x-stat"><b data-count>{{ stats.returned_total }}</b><span>items returned so far</span></div>
+  <div class="x-stat"><b><span data-count>{{ stats.return_rate }}</span>%</b><span>of lost reports ended with the item back</span></div>
+  <div class="x-stat"><b>6</b><span>digits in every handover code, used once</span></div>
+</section>
+
+<section class="how2">
+  <h2>How an item gets back to its owner</h2>
+  <ol class="flow" role="list">
+    <li class="flow-step"><span class="dot" aria-hidden="true"></span><span class="num">01</span><h3>Report</h3><p>The owner reports what they lost; the finder reports what they found.</p></li>
+    <li class="flow-step"><span class="dot" aria-hidden="true"></span><span class="num">02</span><h3>Match</h3><p>The app scores category, colour, place and date, and shows likely matches.</p></li>
+    <li class="flow-step"><span class="dot" aria-hidden="true"></span><span class="num">03</span><h3>Prove</h3><p>The owner says something only they would know. Security checks it.</p></li>
+    <li class="flow-step"><span class="dot" aria-hidden="true"></span><span class="num">04</span><h3>Collect</h3><p>The owner shows a 6-digit code at the main gate and takes the item home.</p></li>
+  </ol>
 </section>
 
 <section class="recent">
   <div class="section-head">
     <h2>Recently handed in</h2>
-    <a href="{{ url_for('items.search') }}">See all found items</a>
+    <a class="btn-ghost small" href="{{ url_for('items.search') }}">See all found items →</a>
   </div>
   {% if recent %}
     <div class="tag-rail">
@@ -31,13 +69,33 @@
   {% endif %}
 </section>
 
-<section class="how">
-  <h2>How an item gets back to its owner</h2>
-  <ol class="steps">
-    <li><strong>Report.</strong> The owner reports what they lost; the finder reports what they found.</li>
-    <li><strong>Match.</strong> The app scores category, color, place and date, and shows likely matches to the owner.</li>
-    <li><strong>Prove.</strong> The owner says something only they would know. The security office checks it.</li>
-    <li><strong>Collect.</strong> The owner gets a 6-digit handover code and shows it at the main gate.</li>
-  </ol>
+<section class="x-faq">
+  <h2>Questions students ask</h2>
+  <details>
+    <summary>Who can see my lost report?</summary>
+    <p>Only you and the security office. Other students only see found items, never your name or e-mail.</p>
+  </details>
+  <details>
+    <summary>How does the app know it is my item?</summary>
+    <p>It suggests matches from the category, colour, place and date. You then write something only the owner would know, and the security office checks it.</p>
+  </details>
+  <details>
+    <summary>What is the handover code for?</summary>
+    <p>After approval you get a one-time 6-digit code. Show it at the main gate; the item is released only with the right code.</p>
+  </details>
+  <details>
+    <summary>I found something. What do I do?</summary>
+    <p>Report it here in one minute, then bring it to the security office at the main gate.</p>
+  </details>
 </section>
+
+<section class="x-band">
+  <div>
+    <h2>Found something on campus?</h2>
+    <p>One minute to report it can make someone’s day.</p>
+  </div>
+  <a class="btn-big light" href="{{ url_for('items.report', kind='found') }}">Report a found item <span class="arrow" aria-hidden="true">→</span></a>
+</section>
+
+<a class="to-top" href="#main" aria-label="Back to top">↑</a>
 {% endblock %}

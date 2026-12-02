@@ -8,27 +8,63 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  {% block head %}{% endblock %}
 </head>
 <body>
+  <div class="bg-fx" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+    <canvas class="bg-net"></canvas>
+  </div>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="topbar">
-    <a class="brand" href="{{ url_for('index') }}">
-      <span class="brand-hole" aria-hidden="true"></span>Campus Lost &amp; Found
-    </a>
-    <nav aria-label="Main">
-      <a href="{{ url_for('items.search') }}">Found items</a>
-      {% if g.user %}
-        <a href="{{ url_for('items.mine') }}">My reports</a>
-        {% if g.user.role == 'staff' %}<a href="{{ url_for('staff.dashboard') }}">Security desk</a>{% endif %}
-        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="linklike" type="submit">Log out</button>
-        </form>
-      {% else %}
-        <a href="{{ url_for('auth.login') }}">Log in</a>
-        <a class="nav-strong" href="{{ url_for('auth.register') }}">Create account</a>
-      {% endif %}
-    </nav>
+  {% set ep = request.endpoint %}
+  {% set kind = (request.view_args or {}).get('kind') %}
+  <header class="nav2" data-nav>
+    <div class="nav2-inner">
+      <a class="nav2-brand" href="{{ url_for('index') }}" aria-label="Campus Lost and Found, home">
+        <svg class="nav2-logo" viewBox="0 0 32 32" aria-hidden="true">
+          <defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2C8C7C"/><stop offset="1" stop-color="#5B6CFF"/></linearGradient></defs>
+          <rect width="32" height="32" rx="9" fill="url(#logo-g)"/>
+          <path d="M11 9h12v14H11l-4-4v-6z" fill="#FFFFFF"/>
+          <circle cx="11.5" cy="16" r="1.8" fill="#2C8C7C"/>
+          <path d="M15 14.5h5M15 17.5h3.5" stroke="#16233A" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="nav2-name">Campus<b>Lost&nbsp;&amp;&nbsp;Found</b></span>
+      </a>
+
+      <button class="nav2-toggle" type="button" aria-expanded="false" aria-controls="nav2-menu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="nav2-menu" class="nav2-menu" aria-label="Main">
+        <ul class="nav2-links">
+          <li><a href="{{ url_for('items.search') }}" class="{{ 'is-active' if ep == 'items.search' }}" {% if ep == 'items.search' %}aria-current="page"{% endif %}>Found items</a></li>
+          <li><a href="{{ url_for('items.report', kind='lost') }}" class="{{ 'is-active' if ep == 'items.report' and kind == 'lost' }}">Report lost</a></li>
+          <li><a href="{{ url_for('items.report', kind='found') }}" class="{{ 'is-active' if ep == 'items.report' and kind == 'found' }}">Report found</a></li>
+          {% if g.user %}
+            <li><a href="{{ url_for('items.mine') }}" class="{{ 'is-active' if ep == 'items.mine' }}">My reports</a></li>
+            {% if g.user.role == 'staff' %}<li><a href="{{ url_for('staff.dashboard') }}" class="{{ 'is-active' if ep == 'staff.dashboard' }}">Security desk</a></li>{% endif %}
+          {% endif %}
+        </ul>
+        <div class="nav2-actions">
+          {% if g.user %}
+            <span class="nav2-user">
+              <span class="nav2-avatar" aria-hidden="true">{{ g.user.full_name[:1] | upper }}</span>
+              <span class="nav2-username">{{ g.user.full_name.split(' ')[0] }}</span>
+            </span>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="nav2-btn ghost" type="submit">Log out</button>
+            </form>
+          {% else %}
+            <a class="nav2-btn ghost" href="{{ url_for('auth.login') }}">Log in</a>
+            <a class="nav2-btn solid" href="{{ url_for('auth.register') }}">Create account
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
   </header>
 
   <main id="main">
