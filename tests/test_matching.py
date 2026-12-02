@@ -16,6 +16,12 @@ def test_category_and_color_and_place_but_late_scores_80():
     assert engine.score(item(), item(day="2026-12-20")) == 80
 
 
+def test_category_and_place_but_other_color_is_a_match():
+    found = item(color="Red", day="2026-12-25")  # rule R4: color differs, place same, date too late
+    assert engine.score(item(), found) == 60
+    assert engine.is_match(item(), found)
+
+
 def test_category_and_date_only_scores_60_and_is_a_match():
     found = item(color="Red", location="Cafeteria", day="2026-12-03")
     assert engine.score(item(), found) == 60
