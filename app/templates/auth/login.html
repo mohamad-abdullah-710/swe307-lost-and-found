@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="narrow auth-card">
+  <div class="auth-brand">
+    <img src="{{ url_for('static', filename='isu-logo.png') }}" alt="İstinye Üniversitesi, İstanbul" width="300" height="81">  </div>
   <h1>Log in</h1>
+  <p class="auth-sub">Use your İstinye university e-mail to report and claim items.</p>
   <form method="post" class="form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="email">University e-mail</label>
-    <input id="email" name="email" type="email" autocomplete="username" required>
+    <input id="email" name="email" type="email" autocomplete="username" placeholder="studentno@stu.istinye.edu.tr" required>
     <label for="password">Password</label>
     <input id="password" name="password" type="password" autocomplete="current-password" required>
     <button class="btn" type="submit">Log in</button>
