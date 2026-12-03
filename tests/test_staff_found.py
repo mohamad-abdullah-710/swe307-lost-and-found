@@ -65,3 +65,17 @@ def test_buttons_on_item_page_for_staff(app, client):
         r = client.post(f"/staff/item/{item_id}/received", data={"next": "//evil.example"})
         assert r.headers["Location"].endswith("/staff/")
         assert status(item_id) == "returned"
+
+
+def test_owner_gets_bell_notification_when_found(app, client):
+    with app.app_context():
+        item_id = lost_bag(client)
+        login(client, "staff@istinye.edu.tr")
+        client.post(f"/staff/item/{item_id}/found")
+        logout(client)
+        login(client, "owner@stu.istinye.edu.tr")
+        home = client.get("/").data
+        assert b'class="nav2-badge">1<' in home
+        page = client.get("/items/notifications").data
+        assert b"was found! Come and collect it" in page
+        assert b"nav2-badge" not in client.get("/").data  # read now

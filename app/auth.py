@@ -26,6 +26,14 @@ def inject_csrf():
     return {"csrf_token": csrf_token}
 
 
+@bp.app_context_processor
+def inject_unread():
+    """Number shown on the bell icon in the navigation bar."""
+    from .repository import unread_count
+    user = g.get("user")
+    return {"unread": unread_count(user["id"]) if user else 0}
+
+
 @bp.before_app_request
 def check_csrf():
     if request.method == "POST" and current_app.config.get("CSRF_ENABLED", True):

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+{% if notes %}
+  <ul class="notes">
+  {% for n in notes %}
+    <li class="note{{ ' is-new' if not n.is_read }}">
+      <span class="note-dot" aria-hidden="true"></span>
+      <div>
+        <p>{% if not n.is_read %}<strong>New · </strong>{% endif %}{{ n.message }}</p>
+        <small>{{ n.created_at }}{% if n.item_id %} · <a href="{{ url_for('items.detail', item_id=n.item_id) }}">Open the item</a>{% endif %}</small>
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty">No notifications yet. We will tell you here when a found item may be yours or when your item is ready to collect.</p>
+{% endif %}
+{% endblock %}

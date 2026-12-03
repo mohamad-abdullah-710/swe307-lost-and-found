@@ -27,6 +27,21 @@ def init_db():
         db.executescript(f.read().decode("utf-8"))
 
 
+def upgrade_db():
+    """Add tables that are newer than an existing database file (keeps all data)."""
+    db = get_db()
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS notifications (
+               id INTEGER PRIMARY KEY AUTOINCREMENT,
+               user_id INTEGER NOT NULL REFERENCES users (id),
+               item_id INTEGER REFERENCES items (id),
+               message TEXT NOT NULL,
+               is_read INTEGER NOT NULL DEFAULT 0,
+               created_at TEXT NOT NULL DEFAULT (datetime('now')))"""
+    )
+    db.commit()
+
+
 def create_user(full_name, email, password, role="student"):
     db = get_db()
     cur = db.execute(

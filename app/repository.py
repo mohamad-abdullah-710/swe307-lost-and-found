@@ -82,11 +82,16 @@ def find_matches_for(item_id):
         lost, found = (item, other) if item["kind"] == "lost" else (other, item)
         score = engine.score(lost, found)
         if score >= engine.threshold:
-            db.execute(
+            cur = db.execute(
                 "INSERT OR IGNORE INTO matches (lost_id, found_id, score) VALUES (?, ?, ?)",
                 (lost["id"], found["id"], score),
             )
-            created += 1
+            if cur.rowcount:
+                created += 1
+                db.execute("INSERT INTO notifications (user_id, item_id, message) VALUES (?, ?, ?)",
+                           (lost["reporter_id"], lost["id"],
+                            f"A found item may be your \"{lost['title']}\" ({score}% match). "
+                            "Open it to check and claim it."))
     db.commit()
     return created
 
@@ -151,6 +156,10 @@ def approve(match_id):
         (match_id, match["lost_id"], match["found_id"]),
     )
     db.commit()
+    lost = get_item(match["lost_id"])
+    notify(lost["reporter_id"],
+           f"Your claim for \"{lost['title']}\" was approved. Open the item to see your handover code, "
+           "then collect it at the security office.", lost["id"])
     return code
 
 
@@ -193,6 +202,33 @@ def close_item(item_id, user_id):
     db.commit()
 
 
+# ---------- notifications (the bell icon) ----------
+
+def notify(user_id, message, item_id=None):
+    db = get_db()
+    db.execute("INSERT INTO notifications (user_id, item_id, message) VALUES (?, ?, ?)",
+               (user_id, item_id, message))
+    db.commit()
+
+
+def unread_count(user_id):
+    return get_db().execute(
+        "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0", (user_id,)
+    ).fetchone()[0]
+
+
+def notifications_for(user_id):
+    return get_db().execute(
+        "SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 50", (user_id,)
+    ).fetchall()
+
+
+def mark_all_read(user_id):
+    db = get_db()
+    db.execute("UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0", (user_id,))
+    db.commit()
+
+
 # ---------- staff finds a lost item directly (no found report) ----------
 
 def has_active_match(item_id):
@@ -217,6 +253,9 @@ def mark_found(item_id):
     db.execute("UPDATE matches SET status = 'rejected' WHERE status = 'suggested' AND lost_id = ?", (item_id,))
     db.commit()
     owner = db.execute("SELECT full_name, email FROM users WHERE id = ?", (item["reporter_id"],)).fetchone()
+    notify(item["reporter_id"],
+           f"Your item \"{item['title']}\" was found! Come and collect it at the security office, main gate "
+           "(weekdays 08:30-18:00). Bring your student ID.", item_id)
     send_mail(
         owner["email"],
         f"Your lost item was found: {item['title']}",
@@ -239,6 +278,7 @@ def mark_received(item_id):
         raise FlowError("This item was claimed through a match. Enter the owner's handover code instead.")
     db.execute("UPDATE items SET status = 'returned' WHERE id = ?", (item_id,))
     db.commit()
+    notify(item["reporter_id"], f"You collected \"{item['title']}\". This case is now closed.", item_id)
 
 
 # ---------- statistics for the staff dashboard ----------

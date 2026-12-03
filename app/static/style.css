@@ -975,3 +975,25 @@ main { padding-top: 7.5rem; }
   .nav2-links a { padding: .8rem 1rem; }
   .nav2-actions { justify-content: space-between; border-top: 1px solid var(--line); padding-top: .7rem; }
 }
+
+/* Notification bell */
+.nav2-bell { position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%; color: #1E2A44; margin-right: .3rem; transition: background .2s; }
+.nav2-bell:hover { background: rgba(44, 140, 124, .12); }
+.nav2-bell svg { width: 22px; height: 22px; }
+.nav2-bell.has-new svg { animation: bell-ring 1.6s ease-in-out 2; transform-origin: 50% 10%; }
+.nav2-badge { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 999px; background: #E5484D; color: #fff; font-size: 11px; font-weight: 700;
+  line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+@keyframes bell-ring { 0%,100% { transform: rotate(0); } 15% { transform: rotate(14deg); }
+  30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .nav2-bell.has-new svg { animation: none; } }
+
+.notes { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .7rem; max-width: 46rem; }
+.note { display: flex; gap: .8rem; align-items: flex-start; padding: .9rem 1rem; border-radius: 14px;
+  background: rgba(255,255,255,.8); border: 1px solid #e5e7eb; }
+.note.is-new { border-color: #2C8C7C; background: #eefaf6; }
+.note-dot { width: 10px; height: 10px; border-radius: 50%; background: #2C8C7C; margin-top: .45rem; flex: none; }
+.note:not(.is-new) .note-dot { background: #cbd5e1; }
+.note p { margin: 0; }
+.note small { color: #6b7280; }

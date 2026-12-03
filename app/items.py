@@ -85,6 +85,14 @@ def search():
                            categories=repo.CATEGORIES)
 
 
+@bp.route("/notifications")
+@login_required
+def notifications():
+    notes = repo.notifications_for(g.user["id"])
+    repo.mark_all_read(g.user["id"])
+    return render_template("items/notifications.html", notes=notes)
+
+
 @bp.route("/mine")
 @login_required
 def mine():

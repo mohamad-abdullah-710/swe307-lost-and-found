@@ -1,5 +1,6 @@
 -- Database schema for the Smart Lost-and-Found Management System (SQLite)
 
+DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS matches;
 DROP TABLE IF EXISTS items;
 DROP TABLE IF EXISTS users;
@@ -41,4 +42,14 @@ CREATE TABLE matches (
     handover_code  TEXT,                          -- 6-digit code shown to the owner after approval
     created_at     TEXT    NOT NULL DEFAULT (datetime('now')),
     UNIQUE (lost_id, found_id)
+);
+
+-- In-app messages for a user (the bell icon), e.g. "your lost item was found".
+CREATE TABLE IF NOT EXISTS notifications (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users (id),
+    item_id    INTEGER REFERENCES items (id),
+    message    TEXT    NOT NULL,
+    is_read    INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT    NOT NULL DEFAULT (datetime('now'))
 );
