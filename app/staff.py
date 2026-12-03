@@ -7,11 +7,43 @@ from .auth import staff_required
 bp = Blueprint("staff", __name__, url_prefix="/staff")
 
 
+def back():
+    """Go back to the page the button was on (only pages of this site), else the Admin page."""
+    target = request.form.get("next", "")
+    if target.startswith("/") and not target.startswith("//") and "\\" not in target:
+        return redirect(target)
+    return redirect(url_for("staff.dashboard"))
+
+
 @bp.route("/")
 @staff_required
 def dashboard():
+    items = repo.all_items()
+    in_claim = {i["id"] for i in items if repo.has_active_match(i["id"])}
     return render_template("staff/dashboard.html", stats=repo.stats(), claims=repo.claims_waiting(),
-                           items=repo.all_items())
+                           items=items, in_claim=in_claim)
+
+
+@bp.route("/item/<int:item_id>/found", methods=("POST",))
+@staff_required
+def mark_found(item_id):
+    try:
+        email = repo.mark_found(item_id)
+        flash(f"Marked as found. An e-mail was sent to the owner ({email}).")
+    except repo.FlowError as e:
+        flash(str(e), "error")
+    return back()
+
+
+@bp.route("/item/<int:item_id>/received", methods=("POST",))
+@staff_required
+def mark_received(item_id):
+    try:
+        repo.mark_received(item_id)
+        flash("Marked as received by the owner.")
+    except repo.FlowError as e:
+        flash(str(e), "error")
+    return back()
 
 
 @bp.route("/match/<int:match_id>/approve", methods=("POST",))

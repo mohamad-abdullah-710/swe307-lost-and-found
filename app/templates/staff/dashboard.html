@@ -6,7 +6,7 @@
 <dl class="stats">
   <div><dt>Lost reports</dt><dd>{{ stats.lost_total }}</dd></div>
   <div><dt>Found items</dt><dd>{{ stats.found_total }}</dd></div>
-  <div><dt>Waiting for owner</dt><dd>{{ stats.found_waiting }}</dd></div>
+  <div><dt>Unclaimed found items</dt><dd>{{ stats.found_waiting }}</dd></div>
   <div><dt>Returned</dt><dd>{{ stats.returned_total }} <small>({{ stats.return_rate }}% of lost)</small></dd></div>
 </dl>
 
@@ -54,16 +54,40 @@
 <h2>All reports</h2>
 <div class="table-wrap">
 <table>
-  <thead><tr><th>No.</th><th>Type</th><th>Item</th><th>Where</th><th>When</th><th>Status</th></tr></thead>
+  <thead><tr><th>No.</th><th>Type</th><th>Item</th><th>Where</th><th>When</th><th>Action</th></tr></thead>
   <tbody>
   {% for i in items %}
     <tr>
       <td>{{ '%04d' % i.id }}</td>
-      <td><span class="pill pill-{{ i.kind }}">{{ i.kind|capitalize }}</span></td>
+      <td>
+        {% if i.status == 'matched' %}<span class="pill pill-waiting">Found · waiting for owner</span>
+        {% elif i.status == 'returned' %}<span class="pill pill-received">Found · received by owner</span>
+        {% elif i.status == 'closed' %}<span class="pill pill-closed">{{ i.kind|capitalize }} · closed</span>
+        {% else %}<span class="pill pill-{{ i.kind }}">{{ i.kind|capitalize }}</span>{% endif %}
+      </td>
       <td><a href="{{ url_for('items.detail', item_id=i.id) }}">{{ i.title }}</a></td>
       <td>{{ i.location }}</td>
       <td>{{ i.event_date }}</td>
-      <td>{{ i.status|capitalize }}</td>
+      <td>
+        {% if i.id in in_claim %}
+          <span class="muted">See claims above</span>
+        {% elif i.kind == 'lost' and i.status == 'open' %}
+          <span class="muted">Not found yet</span>
+          <form method="post" action="{{ url_for('staff.mark_found', item_id=i.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-small" type="submit">Found it · e-mail owner</button>
+          </form>
+        {% elif i.status == 'matched' %}
+          <form method="post" action="{{ url_for('staff.mark_received', item_id=i.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-small" type="submit">Owner received it</button>
+          </form>
+        {% elif i.status == 'returned' %}
+          <span class="muted">Done ✓</span>
+        {% else %}
+          <span class="muted">–</span>
+        {% endif %}
+      </td>
     </tr>
   {% else %}
     <tr><td colspan="6" class="empty">No reports yet.</td></tr>

@@ -193,6 +193,54 @@ def close_item(item_id, user_id):
     db.commit()
 
 
+# ---------- staff finds a lost item directly (no found report) ----------
+
+def has_active_match(item_id):
+    """True if the item is in a claim/handover-code flow (then the code must be used)."""
+    return get_db().execute(
+        "SELECT 1 FROM matches WHERE status IN ('claimed', 'approved') AND (lost_id = ? OR found_id = ?)",
+        (item_id, item_id),
+    ).fetchone() is not None
+
+
+def mark_found(item_id):
+    """Staff found a lost item. It now waits for its owner, who is told by e-mail."""
+    from .mailer import send_mail
+
+    db = get_db()
+    item = get_item(item_id)
+    if item is None or item["kind"] != "lost" or item["status"] != "open":
+        raise FlowError("Only lost items that are not found yet can be marked as found.")
+    if has_active_match(item_id):
+        raise FlowError("This item has a claim in progress. Use the claim and handover code instead.")
+    db.execute("UPDATE items SET status = 'matched' WHERE id = ?", (item_id,))
+    db.execute("UPDATE matches SET status = 'rejected' WHERE status = 'suggested' AND lost_id = ?", (item_id,))
+    db.commit()
+    owner = db.execute("SELECT full_name, email FROM users WHERE id = ?", (item["reporter_id"],)).fetchone()
+    send_mail(
+        owner["email"],
+        f"Your lost item was found: {item['title']}",
+        f"Hello {owner['full_name']},\n\n"
+        f"Good news! The security office has found your lost item \"{item['title']}\" "
+        f"(report no. {item['id']:04d}).\n\n"
+        "Please collect it at the security office, main gate, weekdays 08:30-18:00. "
+        "Bring your student ID card.\n\nCampus Lost & Found",
+    )
+    return owner["email"]
+
+
+def mark_received(item_id):
+    """The owner collected the item at the desk."""
+    db = get_db()
+    item = get_item(item_id)
+    if item is None or item["status"] != "matched":
+        raise FlowError("Only items that are waiting for their owner can be marked as received.")
+    if has_active_match(item_id):
+        raise FlowError("This item was claimed through a match. Enter the owner's handover code instead.")
+    db.execute("UPDATE items SET status = 'returned' WHERE id = ?", (item_id,))
+    db.commit()
+
+
 # ---------- statistics for the staff dashboard ----------
 
 def stats():

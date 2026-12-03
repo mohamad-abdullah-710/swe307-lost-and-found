@@ -71,7 +71,9 @@ def detail(item_id):
     if item["kind"] == "lost" and not is_owner and g.user["role"] != "staff":
         abort(403)
     matches = repo.matches_for_lost(item_id) if item["kind"] == "lost" else []
-    return render_template("items/detail.html", item=item, is_owner=is_owner, matches=matches)
+    in_claim = g.user["role"] == "staff" and repo.has_active_match(item_id)
+    return render_template("items/detail.html", item=item, is_owner=is_owner, matches=matches,
+                           in_claim=in_claim)
 
 
 @bp.route("/search")

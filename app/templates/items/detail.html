@@ -21,8 +21,16 @@
     <p>Report what you lost with the same details. If it matches, you can claim it and prove it is yours.</p>
     <a class="btn btn-lost" href="{{ url_for('items.report', kind='lost') }}">Report a lost item</a>
   {% elif is_owner %}
+    {% if item.status == 'matched' and not matches|selectattr('status', 'equalto', 'approved')|list %}
+      <div class="stub" role="status">
+        <span class="stub-label">Good news</span>
+        <span class="stub-note">The security office found your item. Collect it at the main gate, weekdays 08:30–18:00, with your student ID. We also sent you an e-mail.</span>
+      </div>
+    {% elif item.status == 'returned' and not matches %}
+      <p class="state">Collected. This item is back with you.</p>
+    {% endif %}
     <h2>Possible matches</h2>
-    {% if not matches %}
+    {% if not matches and item.status == 'open' %}
       <p class="empty">No found item matches yet. We check again every time someone hands something in, so come back later.</p>
     {% endif %}
     {% for m in matches %}
@@ -61,7 +69,28 @@
     {% endfor %}
   {% else %}
     <h2>Staff view</h2>
-    <p>Matches and claims for this report are on the <a href="{{ url_for('staff.dashboard') }}">security desk</a>.</p>
+    {% if in_claim %}
+      <p>This item has a claim in progress. Check the proof and the handover code on the <a href="{{ url_for('staff.dashboard') }}">Admin page</a>.</p>
+    {% elif item.status == 'open' %}
+      <p><strong>Not found yet.</strong> If the security office has found this item, mark it as found. The owner gets an e-mail to come and collect it.</p>
+      <form method="post" action="{{ url_for('staff.mark_found', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button class="btn" type="submit">Found it · e-mail the owner</button>
+      </form>
+    {% elif item.status == 'matched' %}
+      <p><strong>Found · waiting for the owner</strong> to collect it at the main gate.</p>
+      <form method="post" action="{{ url_for('staff.mark_received', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button class="btn" type="submit">The owner received it</button>
+      </form>
+    {% elif item.status == 'returned' %}
+      <p><strong>Found · received by the owner.</strong> This case is closed. ✓</p>
+    {% else %}
+      <p>This report was closed by the person who made it.</p>
+    {% endif %}
+    <p><a href="{{ url_for('staff.dashboard') }}">Back to the Admin page</a></p>
   {% endif %}
   </div>
 </div>

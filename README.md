@@ -13,6 +13,8 @@ reports and the security office verifies the real owner with a 6-digit handover 
 - Owner **claims** a match with ownership proof
 - Security office **approves or rejects** the claim; approval creates a 6-digit **handover code**
 - Handover at the desk: staff enter the owner's code, the item becomes **Returned**
+- Admin can mark a lost item as **found** (the owner gets an e-mail) and then as **received by the owner**;
+  the admin table shows Lost / Found / Found · waiting for owner / Found · received by owner
 - Public search of found items (no personal data shown), staff dashboard with statistics
 - Security: hashed passwords, CSRF protection, role-based access, lost reports are private (KVKK)
 
@@ -62,6 +64,10 @@ staff account with `.\.venv\Scripts\python.exe -m flask --app app create-staff`.
 
 Optional: set a fixed secret key so logins survive a restart:
 `setx LOSTFOUND_SECRET_KEY "<any long random text>"` (then open a new terminal).
+
+E-mails: by default the app runs in demo mode and prints each e-mail in the terminal. To really send
+them, set these environment variables (never put them in a file), then open a new terminal:
+`MAIL_SERVER` (e.g. smtp.gmail.com), `MAIL_PORT` (587), `MAIL_USERNAME`, `MAIL_PASSWORD` (an app password), `MAIL_FROM`.
 
 ## Tests
 
